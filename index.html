@@ -7,9 +7,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="달빛 타로 · 78장 정통 타로 리딩" />
   <meta property="og:description" content="연애·속마음·재회부터 직장·금전·건강까지, 지금 끌리는 카드 3장을 뽑아보세요." />
-<meta property="og:image" content="https://moonlight-tarot-78.vercel.app/og-image.png" />
+  <meta property="og:image" content="https://moonlight-tarot-78.vercel.app/og-image.png" />
   <meta property="og:url" content="https://moonlight-tarot-78.vercel.app" />
-    <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://ads-partners.coupang.com/g.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@400;600;700&family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -365,6 +365,21 @@
         </div>
       </div>
 
+      <div id="lucky-item-box" class="hidden glass-card rounded-2xl p-5 gold-border space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-bold gold-text">🔮 오늘의 행운 아이템 추천</span>
+          <span id="lucky-item-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-semibold">맞춤 추천</span>
+        </div>
+        <h3 id="lucky-item-title" class="serif text-lg font-bold text-white"></h3>
+        <p id="lucky-item-desc" class="text-sm text-purple-200/85 leading-relaxed"></p>
+        <a id="lucky-item-link" href="https://link.coupang.com/a/i7rFhcjnZ6" target="_blank" rel="noopener noreferrer sponsored" class="block w-full py-3.5 rounded-xl shimmer-btn text-slate-950 font-bold text-center text-sm shadow-md active:scale-[0.99] transition">
+          🛍️ <span id="lucky-item-cta">행운 아이템 구경하러 가기</span>
+        </a>
+        <p class="text-[11px] text-purple-300/70 leading-tight text-center">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+
       <button onclick="resetApp()" class="w-full py-4 rounded-xl glass-card text-base font-bold text-purple-200 hover:bg-purple-900/50">
         🔄 다른 질문으로 다시 보기
       </button>
@@ -396,6 +411,105 @@
 
   <script>
     const RWS_BASE = "https://www.sacred-texts.com/tarot/pkt/img/";
+
+    const LUCKY_ITEMS_BY_THEME = {
+      love: {
+        badge: '연애·인연 기운',
+        url: 'https://link.coupang.com/a/i7rFhcjnZ6',
+        cta: '연애·인연 행운 아이템 보러 가기'
+      },
+      wealth: {
+        badge: '금전·재물 기운',
+        url: 'https://link.coupang.com/a/i7rUHX9RYW',
+        cta: '금전·재물 행운 아이템 보러 가기'
+      },
+      health: {
+        badge: '건강·회복 기운',
+        url: 'https://link.coupang.com/a/i7r3LBdJa8',
+        cta: '건강·힐링 행운 아이템 보러 가기'
+      },
+      general: {
+        badge: '성취·종합 기운',
+        url: 'https://link.coupang.com/a/i7r9DPBxOC',
+        cta: '직장·종합 행운 아이템 보러 가기'
+      }
+    };
+
+    const CATEGORY_LUCKY_MAP = {
+      '그 사람의 속마음': {
+        theme: 'love',
+        title: '상대와의 거리와 무드를 살려주는 감성 아이템',
+        desc: '마음을 여는 부드러운 분위기와 은은한 잔향이 현재 관계의 긴장을 풀어주고 좋은 기운을 끌어당기는 데 도움을 줍니다.'
+      },
+      '재회 가능성': {
+        theme: 'love',
+        title: '추억과 설렘의 온기를 되살리는 감성 소품',
+        desc: '조급함을 내려놓고 차분한 분위기를 만들 때 자연스러운 소통과 관계 회복의 실마리를 잡기 좋습니다.'
+      },
+      '짝사랑/썸 발전': {
+        theme: 'love',
+        title: '호감과 매력을 자연스럽게 높여주는 추천 아이템',
+        desc: '편안하고 호감 가는 첫인상과 분위기를 만들어 썸에서 연인으로 넘어가는 흐름을 돕습니다.'
+      },
+      '연애운 종합': {
+        theme: 'love',
+        title: '새로운 인연과 좋은 기운을 부르는 행운 아이템',
+        desc: '나를 가꾸고 설레는 공간 에너지를 채울 때 기대하지 않았던 반가운 인연의 흐름이 열리기 쉽습니다.'
+      },
+      '금전·사업운': {
+        theme: 'wealth',
+        title: '재물과 기회의 흐름을 정돈해 주는 행운 아이템',
+        desc: '중요한 결정과 금전 흐름을 다루는 공간·소품을 깔끔하게 정돈하면 실속 있는 기회와 안정감을 챙기기 좋습니다.'
+      },
+      '건강·컨디션': {
+        theme: 'health',
+        title: '지친 심신과 컨디션 회복을 돕는 힐링 아이템',
+        desc: '쌓인 긴장을 풀고 충분한 휴식과 회복 리듬을 되찾을 수 있는 아이템으로 오늘의 컨디션을 돌봐보세요.'
+      },
+      '직장·이직·진로': {
+        theme: 'general',
+        title: '집중력과 추진력을 높여주는 워크·데스크 아이템',
+        desc: '업무와 진로 고민이 많을 때 집중력을 끌어올리고 차분히 판단할 수 있는 환경과 소품을 곁에 두어 보세요.'
+      },
+      '대인관계·갈등': {
+        theme: 'general',
+        title: '마음의 여유와 균형을 잡아주는 추천 아이템',
+        desc: '사람 사이의 감정 소모를 줄이고 나만의 중심을 지킬 수 있도록 기분 전환과 안정을 돕는 아이템을 확인해 보세요.'
+      },
+      '학업·시험·합격': {
+        theme: 'general',
+        title: '몰입과 컨디션 관리를 돕는 학습 행운 아이템',
+        desc: '학습 효율과 리듬을 유지하는 데 도움이 되는 추천 아이템으로 남은 기간 집중력을 단단히 다져보세요.'
+      },
+      '오늘의 종합운': {
+        theme: 'general',
+        title: '오늘 하루의 운과 활력을 채워주는 행운 아이템',
+        desc: '하루 전반의 흐름을 기분 좋게 이끌고 작은 행운을 부르는 인기 추천 상품을 지금 확인해 보세요.'
+      }
+    };
+
+    function renderLuckyItemRecommendation() {
+      const box = document.getElementById('lucky-item-box');
+      if (!box) return;
+
+      const catInfo = CATEGORY_LUCKY_MAP[state.category] || CATEGORY_LUCKY_MAP['오늘의 종합운'];
+      const themeInfo = LUCKY_ITEMS_BY_THEME[catInfo.theme] || LUCKY_ITEMS_BY_THEME.general;
+
+      document.getElementById('lucky-item-badge').textContent = themeInfo.badge;
+      document.getElementById('lucky-item-title').textContent = catInfo.title;
+      document.getElementById('lucky-item-desc').textContent = catInfo.desc;
+      document.getElementById('lucky-item-cta').textContent = themeInfo.cta;
+
+      const linkEl = document.getElementById('lucky-item-link');
+      linkEl.href = themeInfo.url;
+
+      box.classList.remove('hidden');
+    }
+
+    function hideLuckyItemRecommendation() {
+      const box = document.getElementById('lucky-item-box');
+      if (box) box.classList.add('hidden');
+    }
 
     const TOPIC_SPREADS = {
       '그 사람의 속마음': {
@@ -1024,6 +1138,7 @@
       document.getElementById('premium-lock-box').classList.remove('hidden');
       document.getElementById('ai-loading-box').classList.add('hidden');
       document.getElementById('ai-result-box').classList.add('hidden');
+      hideLuckyItemRecommendation();
     }
 
     async function callTarotServer(prompt) {
@@ -1087,6 +1202,7 @@ ${spread.headings[3]}`;
         document.getElementById('ai-result-box').classList.remove('hidden');
         document.getElementById('ai-source-tag').textContent = '🌙 달빛 타로 마스터 심층 리딩';
         document.getElementById('ai-reading-content').textContent = cleanedText;
+        renderLuckyItemRecommendation();
       } catch (err) {
         document.getElementById('ai-loading-box').classList.add('hidden');
         document.getElementById('premium-lock-box').classList.remove('hidden');
@@ -1100,6 +1216,7 @@ ${spread.headings[3]}`;
     }
 
     function resetApp() {
+      hideLuckyItemRecommendation();
       document.getElementById('step-2').classList.add('hidden');
       document.getElementById('step-3').classList.add('hidden');
       document.getElementById('step-1').classList.remove('hidden');
