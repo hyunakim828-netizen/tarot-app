@@ -17,9 +17,9 @@ export default async function handler(req, res) {
     const model = 'gemini-3.8-flash';
     let lastError = 'AI 응답 오류가 발생했습니다.';
 
-    for (let attempt = 0; attempt < 4; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
 
       const response = await fetch(
