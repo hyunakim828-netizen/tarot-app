@@ -14,12 +14,13 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel 환경변수에 GEMINI_API_KEY가 설정되지 않았습니다.' });
     }
 
-    // 응답 속도가 빠른 모델 우선 배치
+    // 구글 서버가 공식 안내한 최신 3.x 계열 모델들로만 구성
     const models = [
-      'gemini-2.5-flash-lite',
-      'gemini-2.0-flash-lite',
-      'gemini-2.5-flash',
-      'gemini-2.0-flash'
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.8-flash',
+      'gemini-3.0-flash',
+      'gemini-3.0-flash-lite'
     ];
 
     const errorLogs = [];
