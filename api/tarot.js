@@ -14,38 +14,31 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel 환경변수에 GEMINI_API_KEY가 설정되지 않았습니다.' });
     }
 
-    const model = 'gemini-3.8-flash';
-    let lastError = 'AI 응답 오류가 발생했습니다.';
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (attempt > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
       }
+    );
 
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
-        }
-      );
+    const data = await response.json();
 
-      const data = await response.json();
-
-      if (response.ok) {
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (text) {
-          return res.status(200).json({ text });
-        }
-      } else {
-        lastError = data?.error?.message || lastError;
-      }
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data?.error?.message || 'AI 응답 오류가 발생했습니다.'
+      });
     }
 
-    return res.status(503).json({ error: lastError });
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) {
+      return res.status(502).json({ error: '빈 응답이 반환되었습니다.' });
+    }
+
+    return res.status(200).json({ text });
   } catch (err) {
     return res.status(500).json({ error: err.message || '서버 연결 오류' });
   }
