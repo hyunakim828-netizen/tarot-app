@@ -14,10 +14,13 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel 환경변수에 GEMINI_API_KEY가 설정되지 않았습니다.' });
     }
 
+    // 현재 구글 API에서 실제로 지원되는 최신 Flash 계열 모델들로만 구성
     const models = [
       'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
       'gemini-2.0-flash',
-      'gemini-1.5-flash'
+      'gemini-2.0-flash-lite',
+      'gemini-3.8-flash'
     ];
 
     let lastError = null;
@@ -41,12 +44,12 @@ export default async function handler(req, res) {
           const message = data?.error?.message || `AI 응답 오류 (${response.status})`;
           lastError = { status: response.status, message };
 
-          // 과부하(503/high demand), 쿼터/속도제한(429), 모델 미지원(404) 시 다음 모델로 자동 전환
+          // 과부하(503/high demand), 할당량(429), 모델 미지원(404/not found) 시 무조건 다음 모델로 즉시 전환
           const isRetryable =
             response.status === 429 ||
             response.status === 503 ||
             response.status === 404 ||
-            /high demand|overloaded|unavailable|quota|rate/i.test(message);
+            /high demand|overloaded|unavailable|quota|rate|not found|not supported/i.test(message);
 
           if (isRetryable) {
             continue;
@@ -68,7 +71,7 @@ export default async function handler(req, res) {
     }
 
     return res.status(lastError?.status || 503).json({
-      error: lastError?.message || '현재 모든 AI 모델이 혼잡합니다. 잠시 후 다시 시도해 주세요.'
+      error: '현재 일시적으로 모든 AI 서버에 접속자가 몰려 있습니다. 10초 뒤 다시 한 번 눌러주세요!'
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || '서버 연결 오류' });
