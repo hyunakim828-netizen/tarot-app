@@ -14,22 +14,16 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel 환경변수에 GEMINI_API_KEY가 설정되지 않았습니다.' });
     }
 
-    const models = [
-      'gemini-3.8-flash',
-      'gemini-3.8-flash',
-      'gemini-2.5-flash-lite',
-      'gemini-2.0-flash'
-    ];
-
+    const model = 'gemini-3.8-flash';
     let lastError = 'AI 응답 오류가 발생했습니다.';
 
-    for (let i = 0; i < models.length; i++) {
-      if (i > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
       }
 
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
