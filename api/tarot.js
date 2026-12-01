@@ -14,29 +14,35 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel 환경변수에 GEMINI_API_KEY가 설정되지 않았습니다.' });
     }
 
+    // 응답 속도가 빠른 모델 우선 배치
     const models = [
-      'gemini-2.5-flash',
       'gemini-2.5-flash-lite',
-      'gemini-2.0-flash',
       'gemini-2.0-flash-lite',
-      'gemini-3.8-flash'
+      'gemini-2.5-flash',
+      'gemini-2.0-flash'
     ];
 
     const errorLogs = [];
 
     for (const model of models) {
+      const controller = new AbortController();
+      // 14초 안에 응답 없으면 무한 대기하지 않고 즉시 다음 모델로 전환
+      const timer = setTimeout(() => controller.abort(), 14000);
+
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }]
             })
           }
         );
 
+        clearTimeout(timer);
         const data = await response.json();
 
         if (!response.ok) {
@@ -53,7 +59,9 @@ export default async function handler(req, res) {
 
         return res.status(200).json({ text, model });
       } catch (err) {
-        errorLogs.push(`[${model}] 연결실패: ${err.message}`);
+        clearTimeout(timer);
+        const reason = err.name === 'AbortError' ? '14초 시간 초과' : err.message;
+        errorLogs.push(`[${model}] ${reason}`);
       }
     }
 
