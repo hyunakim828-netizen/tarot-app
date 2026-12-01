@@ -7,8 +7,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="달빛 타로 · 78장 정통 타로 리딩" />
   <meta property="og:description" content="연애·속마음·재회부터 직장·금전·건강까지, 지금 끌리는 카드 3장을 뽑아보세요." />
-  <meta property="og:image" content="https://tarot-app-lu5m.netlify.app/og-image.png" />
-  <meta property="og:url" content="https://tarot-app-lu5m.netlify.app" />
+  <meta property="og:image" content="https://tarot-app-nu-six.vercel.app/og-image.png" />
+  <meta property="og:url" content="https://tarot-app-nu-six.vercel.app" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://ads-partners.coupang.com/g.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@400;600;700&family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -92,7 +92,6 @@
     }
     @keyframes shimmer { to { background-position: 200% center; } }
 
-    /* 4초 다이나믹 소용돌이 & 3D 텀블링 셔플 */
     #deck-grid {
       perspective: 1200px;
     }
@@ -372,7 +371,6 @@
     </section>
   </main>
 
-  <!-- 심층 분석 잠금 해제용 쿠팡 파트너스 12초 광고 팝업 -->
   <div id="ad-overlay" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-5 text-center space-y-3 border border-amber-400/40">
       <div class="flex items-center justify-between">
@@ -380,7 +378,6 @@
         <span class="text-xs text-purple-300">무료 심층 리딩 후원</span>
       </div>
 
-      <!-- 쿠팡 파트너스 300x250 다이나믹 배너 영역 -->
       <div class="w-full flex justify-center">
         <div id="ad-modal-slot" class="w-[300px] h-[250px] rounded-xl overflow-hidden bg-white flex items-center justify-center shadow-inner"></div>
       </div>
@@ -1030,7 +1027,7 @@
     }
 
     async function callTarotServer(prompt) {
-      const res = await fetch('/.netlify/functions/tarot', {
+      const res = await fetch('/api/tarot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt })
